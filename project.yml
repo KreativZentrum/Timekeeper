@@ -1,0 +1,48 @@
+name: Timekeeper
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  Desktop:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources: [App, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: nz.timekeeper.personal.mac
+  Timekeeper:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [App, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: nz.timekeeper.personal
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    entitlements:
+      path: Signing/App.entitlements
+      properties:
+        com.apple.security.application-groups: [group.nz.timekeeper.personal]
+    dependencies:
+      - target: QuickTimer
+        embed: true
+  QuickTimer:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Widget, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: nz.timekeeper.personal.widget
+      SKIP_INSTALL: YES
+    info:
+      path: Signing/Widget.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Signing/Widget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.nz.timekeeper.personal]

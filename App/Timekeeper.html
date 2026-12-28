@@ -1,0 +1,1656 @@
+<!doctype html>
+<html lang="en-NZ">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Timekeeper</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f6f2;
+      color: #182f2c;
+      margin: 0;
+      font:
+        15px -apple-system,
+        BlinkMacSystemFont,
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+      --green: #006951;
+      --line: #dce3dc;
+      font-variant-numeric: tabular-nums;
+    }
+    main,
+    header > div {
+      max-width: 1120px;
+      margin: auto;
+      padding: 0 28px;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    header > div,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header > div {
+      min-height: 74px;
+      gap: 28px;
+    }
+    b {
+      font-weight: 650;
+    }
+    .brand {
+      font-size: 20px;
+      letter-spacing: -0.7px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: conic-gradient(#c6ed66 25%, #006951 25%);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    .logo:after {
+      content: "";
+      background: white;
+      width: 13px;
+      height: 13px;
+      border-radius: 100%;
+    }
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+    .spread {
+      justify-content: space-between;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #ccd6cf;
+      border-radius: 9px;
+      padding: 10px 13px;
+      max-width: 100%;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #eef4ec;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    nav button,
+    .link {
+      border: 0;
+      background: transparent;
+      color: #536761;
+    }
+    nav button.active {
+      color: var(--green);
+      background: #e6f2eb;
+    }
+    .primary {
+      background: var(--green);
+      color: white;
+      border: none;
+    }
+    .primary:hover {
+      background: #054a3f;
+    }
+    small,
+    .muted,
+    label {
+      font-size: 13px;
+      color: #586d66;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1.2px;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+    }
+    main {
+      padding-bottom: 70px;
+    }
+    .heading {
+      margin: 34px 0 22px;
+    }
+    .card,
+    dialog {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      overflow-wrap: anywhere;
+    }
+    .hero {
+      background: #103e36;
+      color: white;
+      border: 0;
+      padding: 26px;
+    }
+    .hero small {
+      color: #b6d5c9;
+    }
+    .hero input {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      border-bottom: 1px solid #548075;
+      color: white;
+      padding: 10px 0;
+      font-size: 21px;
+      width: 100%;
+    }
+    .hero input::placeholder {
+      color: #c0d6ce;
+    }
+    .clock {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 500;
+      letter-spacing: -2px;
+    }
+    .start {
+      color: #13352d;
+      background: #c5ef78;
+      border: none;
+      font-size: 17px;
+      padding: 17px 24px;
+    }
+    .start:hover {
+      background: #d6fa92;
+    }
+    .stop {
+      background: #ffbca8;
+    }
+    .hero .link {
+      color: white;
+      padding-left: 0;
+    }
+    .hero .link:hover {
+      background: transparent;
+      text-decoration: underline;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .stat b {
+      display: block;
+      font-size: clamp(23px, 3.2vw, 36px);
+      letter-spacing: -1px;
+      margin: 10px 0 0;
+    }
+    .stat:last-child {
+      background: #e3f2dd;
+      color: #17543d;
+    }
+    .entry {
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+    }
+    .entry small,
+    .hero small {
+      display: block;
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+    .entry .title {
+      border: 0;
+      text-align: left;
+      padding: 0;
+      background: transparent;
+      font-size: 16px;
+    }
+    .entry .title:hover {
+      text-decoration: underline;
+    }
+    .mark {
+      width: 5px;
+      height: 38px;
+      border-radius: 4px;
+    }
+    .sub {
+      margin: 24px 0 12px;
+    }
+    .pill {
+      border-radius: 24px;
+      font-weight: 500;
+    }
+    .danger {
+      color: #af3a27;
+    }
+    .empty {
+      padding: 30px 0;
+      text-align: center;
+      line-height: 1.7;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    label input:not([type="checkbox"]),
+    label select {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      font-size: 16px;
+    }
+    dialog {
+      width: 570px;
+      max-width: 95vw;
+      max-height: 92vh;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #102c2880;
+    }
+    form > * {
+      margin-bottom: 16px;
+    }
+    form > *:last-child {
+      margin-bottom: 0;
+    }
+    progress {
+      accent-color: var(--green);
+      width: 100%;
+    }
+    #notice {
+      position: fixed;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #183c33;
+      color: white;
+      padding: 13px;
+      border-radius: 12px;
+      z-index: 9;
+      width: max-content;
+      max-width: 95%;
+    }
+    #notice:empty {
+      display: none;
+    }
+    .warn {
+      color: #974706;
+      margin: 8px 0;
+    }
+    .filters {
+      margin-bottom: 14px;
+    }
+    .filters > * {
+      max-width: 100%;
+    }
+    .number {
+      text-align: right;
+    }
+    body.native header {
+      padding-top: 5px;
+    }
+    @media (max-width: 720px) {
+      main,
+      header > div {
+        padding: 0 14px;
+      }
+      header > div {
+        gap: 10px;
+        padding-block: 12px;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 0;
+      }
+      nav button {
+        padding: 9px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .heading {
+        margin: 20px 0 14px;
+      }
+      .card {
+        padding: 15px;
+      }
+      .hero > .grow,
+      .entry > .grow:first-of-type {
+        flex-basis: 90%;
+      }
+      .hero {
+        justify-content: space-between;
+      }
+      .clock {
+        font-size: 38px;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .stat:last-child {
+        grid-column: 1/3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .stat:last-child b {
+        margin: 0;
+      }
+      .entry {
+        gap: 8px;
+      }
+      .entry > .info {
+        min-width: 78%;
+      }
+      .entry .number {
+        text-align: left;
+        flex: 1;
+      }
+      .grid {
+        gap: 8px;
+      }
+      .grid label {
+        min-width: 0;
+      }
+      .grid input {
+        padding: 9px 5px;
+      }
+      .filters input {
+        flex-basis: 100%;
+      }
+      .row {
+        row-gap: 10px;
+      }
+      body {
+        font-size: 14px;
+      }
+      main {
+        padding-bottom: 55px;
+      }
+    }
+    .play {
+      display: inline-block;
+      border-left: 10px solid currentColor;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      vertical-align: middle;
+    }
+    .start .play {
+      margin-right: 4px;
+    }
+  </style>
+  <header>
+    <div>
+      <div class="brand"><i class="logo"></i>Timekeeper</div>
+      <nav id="nav"></nav>
+      <div class="grow"></div>
+      <small id="status">● Local only</small>
+    </div>
+  </header>
+  <main id="main"></main>
+  <dialog id="modal"></dialog>
+  <div id="notice" role="status"></div>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        ),
+      key = "timekeeper.1",
+      uid = () => crypto.randomUUID(),
+      now = () => Math.floor(Date.now() / 1000),
+      zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const blank = () => ({
+        version: 1,
+        rev: 0,
+        entries: [],
+        clients: [],
+        pins: [],
+      }),
+      native = window.webkit?.messageHandlers?.store;
+    let db = blank(),
+      page = "Timer",
+      period = "This month",
+      query = "",
+      group = "Client",
+      sort = "Newest",
+      draft = "",
+      picked = null,
+      undo = null,
+      timeout,
+      locked = false;
+    const pad = (n) => String(n).padStart(2, "0"),
+      date = (t) => new Date(t * 1000),
+      day = (t) => {
+        let d = date(t);
+        return (
+          d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
+        );
+      },
+      time = (t) => date(t).toTimeString().slice(0, 8),
+      local = (t) => day(t) + "T" + time(t),
+      stamp = (s) => Math.floor(new Date(s).getTime() / 1000),
+      duration = (s) =>
+        pad(Math.floor(s / 3600)) +
+        ":" +
+        pad(Math.floor(s / 60) % 60) +
+        ":" +
+        pad(s % 60),
+      money = (c) =>
+        new Intl.NumberFormat("en-NZ", {
+          style: "currency",
+          currency: "NZD",
+        }).format(Math.round(c) / 100);
+    let from = day(now()),
+      to = from;
+    function range(t) {
+      let d = date(t);
+      d.setHours(0, 0, 0, 0);
+      let n = 1;
+      if (period === "This month") {
+        d.setDate(1);
+        n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      }
+      if (period === "This week") {
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        n = 7;
+      }
+      if (period === "Custom") {
+        let end = new Date(to + "T00:00");
+        end.setDate(end.getDate() + 1);
+        return [stamp(from + "T00:00"), +end / 1000];
+      }
+      let a = +d / 1000;
+      d.setDate(d.getDate() + n);
+      return [a, +d / 1000];
+    }
+    const client = (e) => db.clients.find((c) => c.name === e.client),
+      path = (e) =>
+        [e.client, e.epic, e.feature, e.task].filter(Boolean).join(" › ") ||
+        "Unassigned",
+      active = () => db.entries.find((e) => e.end === null),
+      preset = (e) => ({
+        desc: e.desc,
+        client: e.client,
+        epic: e.epic,
+        feature: e.feature,
+        task: e.task,
+        tags: e.tags,
+        bill: e.bill,
+      }),
+      same = (a, b) => JSON.stringify(preset(a)) === JSON.stringify(preset(b)),
+      rate = (e) => client(e)?.rate ?? null;
+    function seconds(e, t = now()) {
+      let s = Math.max(0, (e.end ?? t) - e.start),
+        q = e.round * 60;
+      return q && e.end !== null ? Math.round(s / q) * q : s;
+    }
+    function rows(t = now()) {
+      let [a, b] = range(t);
+      if (!(b > a)) return [];
+      return db.entries
+        .filter(
+          (e) =>
+            [e.desc, path(e), e.tags]
+              .join(" ")
+              .toLowerCase()
+              .includes(query.toLowerCase()) &&
+            e.start < b &&
+            (e.end ?? t) > a,
+        )
+        .map((e) => {
+          let end = e.end ?? t,
+            raw = end - e.start,
+            clip = (x) =>
+              Math.round(
+                (Math.max(0, Math.min(x - e.start, raw)) * seconds(e, t)) /
+                  (raw || 1),
+              ),
+            s = clip(b) - clip(a);
+          return {
+            e,
+            s,
+            value: e.bill && rate(e) != null ? (s * rate(e)) / 3600 : 0,
+          };
+        })
+        .sort((x, y) =>
+          sort === "Longest"
+            ? y.s - x.s
+            : sort === "Client"
+              ? x.e.client.localeCompare(y.e.client)
+              : (sort === "Newest" ? 1 : -1) * (y.e.start - x.e.start),
+        );
+    }
+    function totals(list) {
+      return list.reduce(
+        (r, { s, e, value }) => [
+          r[0] + s,
+          r[1] + (e.bill ? s : 0),
+          r[2] + value,
+          r[3] + Number(e.bill && rate(e) == null),
+        ],
+        [0, 0, 0, 0],
+      );
+    }
+    function toast(s) {
+      clearTimeout(timeout);
+      $("notice").innerHTML =
+        esc(s) + (undo ? ' <button onclick="recover()">Undo</button>' : "");
+      timeout = setTimeout(() => {
+        $("notice").innerHTML = "";
+      }, 8000);
+    }
+    function validate(x) {
+      const str = (s) => typeof s === "string",
+        number = (n) => Number.isSafeInteger(n) && n >= 0,
+        work = (e) =>
+          ["desc", "client", "epic", "feature", "task", "tags"].every((k) =>
+            str(e[k]),
+          ) && typeof e.bill === "boolean";
+      if (
+        !x ||
+        x.version !== 1 ||
+        !number(x.rev) ||
+        ![x.clients, x.entries, x.pins].every(Array.isArray) ||
+        !x.clients.every(
+          (c) =>
+            str(c.name) &&
+            c.name &&
+            (c.rate === null || number(c.rate)) &&
+            /^#[0-9a-f]{6}$/i.test(c.color) &&
+            typeof c.archive === "boolean" &&
+            Number.isFinite(c.goal) &&
+            c.goal >= 0,
+        ) ||
+        new Set(x.clients.map((c) => c.name)).size !== x.clients.length ||
+        !x.pins.every(work) ||
+        !x.entries.every(
+          (e) =>
+            work(e) &&
+            str(e.id) &&
+            /^[a-z0-9-]+$/i.test(e.id) &&
+            str(e.zone) &&
+            number(e.start) &&
+            e.start < 253402300800 &&
+            (e.end === null ||
+              (number(e.end) && e.end >= e.start && e.end < 253402300800)) &&
+            [0, 5, 10, 15].includes(e.round),
+        ) ||
+        new Set(x.entries.map((e) => e.id)).size !== x.entries.length ||
+        x.entries.filter((e) => e.end === null).length > 1
+      )
+        throw Error("Invalid backup or conflicting timers.");
+    }
+    function receive(x) {
+      validate(x);
+      if (x.rev !== db.rev || locked) {
+        db = x;
+        locked = false;
+        if ($("modal").open) $("modal").close();
+        render();
+      }
+    }
+    function save(fn, message = "") {
+      try {
+        if (locked)
+          throw Error(
+            "Storage unavailable. Export your data before continuing.",
+          );
+        let x = structuredClone(db);
+        fn(x);
+        x.rev++;
+        validate(x);
+        if (native) {
+          locked = true;
+          native.postMessage(x);
+        } else {
+          let old = JSON.parse(localStorage.getItem(key) || "null");
+          if ((old?.rev ?? 0) !== db.rev) {
+            receive(old || blank());
+            throw Error("Data changed. Please retry.");
+          }
+          localStorage.setItem(key, JSON.stringify(x));
+        }
+        db = x;
+        $("modal").close();
+        render();
+        if (message) toast(message);
+        return true;
+      } catch (err) {
+        if ($("err")) $("err").textContent = err.message;
+        else toast(err.message);
+        return false;
+      }
+    }
+    function recover() {
+      if (undo && save((x) => x.entries.push(undo))) {
+        undo = null;
+        toast("Restored");
+      }
+    }
+    function start(
+      e = picked || {
+        desc: "",
+        client: "",
+        epic: "",
+        feature: "",
+        task: "",
+        tags: "",
+        bill: false,
+      },
+      useDraft = true,
+    ) {
+      if (active()) return toast("Stop the running timer first.");
+      if (client(e)?.archive) return toast("Reopen this client first.");
+      let item = {
+        ...preset(e),
+        desc: useDraft ? draft : e.desc,
+        start: now(),
+        end: null,
+        id: uid(),
+        zone: zone(),
+        round: 0,
+      };
+      if (save((x) => x.entries.push(item))) {
+        draft = "";
+        picked = null;
+      }
+    }
+    function stop() {
+      let e = active();
+      if (e)
+        save(
+          (x) =>
+            (x.entries.find((i) => i.id === e.id).end = Math.max(
+              now(),
+              e.start,
+            )),
+          "Time recorded",
+        );
+    }
+    function pin(id) {
+      let e = db.entries.find((i) => i.id === id);
+      save((x) => {
+        let i = x.pins.findIndex((p) => same(p, e));
+        if (i < 0) x.pins.push(preset(e));
+        else x.pins.splice(i, 1);
+      });
+    }
+    const options = (a, v) =>
+      a
+        .map(
+          (i) =>
+            "<option " +
+            (i === v ? "selected" : "") +
+            ">" +
+            esc(i) +
+            "</option>",
+        )
+        .join("");
+    function hero() {
+      let e = active();
+      return (
+        '<section class="hero card row"><div class=grow><small>' +
+        (e ? "● TRACKING NOW" : "NEW TIMER") +
+        "</small>" +
+        (e
+          ? '<h2 style="margin-top:10px">' + esc(e.desc || "Untitled") + "</h2>"
+          : '<input id=draft aria-label="Description" placeholder="What are you working on?" value="' +
+            esc(draft) +
+            '" oninput="draft=this.value" onkeydown="if(event.key===\'Enter\'&&!event.metaKey)start()">') +
+        '<button class=link onclick="edit(active()?.id,true)">' +
+        esc(
+          e
+            ? path(e) + " · Edit"
+            : picked
+              ? path(picked) + " · Edit"
+              : "+ Choose work & billing",
+        ) +
+        "</button></div><div class=clock id=clock>" +
+        duration(e ? seconds(e) : 0) +
+        '</div><button class="start ' +
+        (e ? "stop" : "") +
+        '" onclick="' +
+        (e ? "stop()" : "start()") +
+        '">' +
+        (e
+          ? "■ &nbsp; Stop"
+          : "<span aria-hidden=true class=play></span> &nbsp; Start") +
+        "</button></section>"
+      );
+    }
+    function entry({ e, s, value }) {
+      return `<div class="entry row"><i class=mark style="background:${client(e)?.color || "#91a9a1"}"></i><div class="grow info"><button class=title title="Edit or delete entry" onclick="edit('${e.id}')">${esc(e.desc || "Untitled")}</button><small>${esc(path(e))} ${esc(e.tags ? " · " + e.tags : "")}</small><small>${day(e.start)} · ${time(e.start)} – ${e.end === null ? "Running" : (day(e.start) !== day(e.end) ? day(e.end) + " " : "") + time(e.end)}${e.round ? " · Raw " + duration(e.end - e.start) + " → " + e.round + " min" : ""}</small></div><div class=number><b>${duration(s)}</b><small>${e.bill ? (rate(e) == null ? "Rate missing" : money(value)) : "Non-billable"}</small></div><button aria-label="Pin favourite" onclick="pin('${e.id}')">${db.pins.some((p) => same(p, e)) ? "★" : "☆"}</button><button aria-label="Continue entry" onclick="start(db.entries.find(i=>i.id==='${e.id}'),false)" ${active() ? "disabled" : ""}><span aria-hidden=true class=play></span></button></div>`;
+    }
+    function update() {
+      let t = now();
+      if ($("clock"))
+        $("clock").textContent = duration(active() ? seconds(active(), t) : 0);
+      if (!$("stats")) return;
+      let list = rows(t),
+        [total, bill, val, missing] = totals(list);
+      $("stats").innerHTML = [
+        "Tracked time",
+        "Billable hours",
+        "Billable value · NZD",
+      ]
+        .map(
+          (l, i) =>
+            '<div class="card stat"><small>' +
+            l +
+            "</small><b>" +
+            [duration(total), duration(bill), money(val)][i] +
+            "</b></div>",
+        )
+        .join("");
+      $("warning").textContent = missing
+        ? missing +
+          " billable entries without rates excluded from dollar total."
+        : "";
+      let groups = new Map();
+      if (page === "Timesheet")
+        for (let r of list) {
+          let k = group === "Tag" ? r.e.tags : r.e[group.toLowerCase()];
+          k = k || "Unassigned";
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(r);
+        }
+      $("list").innerHTML = !list.length
+        ? '<div class="empty muted">No entries in this view.<br>Start a timer or add time manually.</div>'
+        : page === "Timer"
+          ? list.map(entry).join("")
+          : [...groups]
+              .map(([k, g]) => {
+                let [s, b, v] = totals(g);
+                return (
+                  '<div class="row spread sub"><b>' +
+                  esc(k) +
+                  "</b><small>" +
+                  duration(s) +
+                  " tracked · " +
+                  duration(b) +
+                  " billable · " +
+                  money(v) +
+                  "</small></div>" +
+                  g.map(entry).join("")
+                );
+              })
+              .join("");
+    }
+    function go(i) {
+      page = ["Timer", "Timesheet", "Clients", "Data"][i];
+      query = "";
+      render();
+    }
+    function render() {
+      if (!locked || native) $("status").textContent = statusText();
+      $("nav").innerHTML = ["Timer", "Timesheet", "Clients", "Data"]
+        .map(
+          (p, i) =>
+            '<button class="' +
+            (page === p ? "active" : "") +
+            '" onclick="go(' +
+            i +
+            ')">' +
+            p +
+            "</button>",
+        )
+        .join("");
+      $("main").innerHTML =
+        '<div class="heading row spread"><h1>' +
+        (page === "Timer" ? "Overview" : page) +
+        "</h1>" +
+        (page === "Clients"
+          ? '<button class=primary onclick="account()">+ New client</button>'
+          : page === "Data"
+            ? ""
+            : `<div class=row><select aria-label="Date range" onchange="period=this.value;render()">${options(["Today", "This week", "This month", "Custom"], period)}</select><button onclick="edit()">+ Add time</button></div>`) +
+        "</div>";
+      if (page === "Clients") return accounts();
+      if (page === "Data") return dataView();
+      $("main").insertAdjacentHTML(
+        "beforeend",
+        (period === "Custom"
+          ? `<div class="row filters"><input aria-label=From type=date value="${from}" onchange="if(this.value){from=this.value;update()}"> to <input aria-label=To type=date value="${to}" onchange="if(this.value){to=this.value;update()}"></div>`
+          : "") +
+          (page === "Timer"
+            ? hero() +
+              (db.pins.length
+                ? '<div class="row sub"><small>Favourites</small>' +
+                  db.pins
+                    .map(
+                      (p, i) =>
+                        `<button class=pill onclick="start(db.pins[${i}],false)"><span aria-hidden=true class=play></span> ${esc(p.desc || path(p))}</button><button class=link aria-label="Unpin" onclick="save(x=>x.pins.splice(${i},1))">×</button>`,
+                    )
+                    .join("") +
+                  "</div>"
+                : "")
+            : "") +
+          `<div id=stats class=stats></div><div class=warn id=warning></div><section class=card><div class="row filters"><h2 class=grow>${page === "Timer" ? "Time entries" : "Breakdown"}</h2><input type=search placeholder="Filter entries…" aria-label="Search" value="${esc(query)}" oninput="query=this.value;update()">${page === "Timesheet" ? '<label>Group by<select onchange="group=this.value;update()">' + options(["Client", "Epic", "Feature", "Task", "Tag"], group) + "</select></label>" : ""}<select aria-label="Sort" onchange="sort=this.value;update()">${options(["Newest", "Oldest", "Longest", "Client"], sort)}</select></div><div id=list></div></section>`,
+      );
+      update();
+    }
+    function form(title, html, action, submit, extra = "") {
+      $("modal").innerHTML =
+        `<form id=editor><div class="row spread"><h2>${title}</h2><button type=button onclick="modal.close()" aria-label=Close>×</button></div>${html}<div class=danger id=err role=alert></div><div class="row spread">${extra}<div class=grow></div><button type=button onclick="modal.close()">Cancel</button><button class=primary>${action}</button></div></form>`;
+      $("editor").onsubmit = (e) => {
+        e.preventDefault();
+        try {
+          submit(Object.fromEntries(new FormData(e.target)));
+        } catch (err) {
+          $("err").textContent = err.message;
+        }
+      };
+      $("modal").showModal();
+    }
+    const field = (k, l, v = "", attrs = "") =>
+      `<label>${l}<input name="${k}" id="f_${k}" value="${esc(v)}" ${attrs}></label>`;
+    function edit(id, choose = false) {
+      let old = db.entries.find((i) => i.id === id),
+        e = old || {
+          ...(choose ? picked : null),
+          desc: choose ? draft : "",
+          start: now() - 3600,
+          end: now(),
+          round: 0,
+        },
+        running = old && e.end === null,
+        select = choose && !old;
+      let work = ["client", "epic", "feature", "task"]
+        .map((k) => {
+          let a =
+            k === "client"
+              ? db.clients.filter((c) => !c.archive).map((c) => c.name)
+              : [...new Set(db.entries.map((i) => i[k]).filter(Boolean))];
+          return (
+            field(
+              k,
+              k[0].toUpperCase() + k.slice(1),
+              e[k],
+              "list=list" + k + " autocomplete=off",
+            ) +
+            "<datalist id=list" +
+            k +
+            ">" +
+            options(a) +
+            "</datalist>"
+          );
+        })
+        .join("");
+      form(
+        select ? "Choose work" : old ? "Edit entry" : "Add time",
+        field("desc", "Description", e.desc) +
+          "<div class=grid>" +
+          work +
+          "</div>" +
+          field("tags", "Tags, separated by commas", e.tags) +
+          `<label><input type=checkbox name=bill ${e.bill ? "checked" : ""}> Billable</label><small style="display:block">New clients are saved automatically. Set their hourly rate in Clients.</small>` +
+          (select
+            ? ""
+            : field(
+                "start",
+                "Start",
+                local(e.start),
+                "type=datetime-local step=1 required",
+              ) +
+              (running
+                ? ""
+                : field(
+                    "end",
+                    "End",
+                    local(e.end),
+                    "type=datetime-local step=1 required",
+                  ) +
+                  "<div class=grid>" +
+                  field(
+                    "minutes",
+                    "Or duration in minutes",
+                    "",
+                    'type=number min=0 step=any placeholder="Override end"',
+                  ) +
+                  "<label>Round duration<select name=round>" +
+                  [0, 5, 10, 15]
+                    .map(
+                      (i) =>
+                        "<option value=" +
+                        i +
+                        (i === e.round ? " selected" : "") +
+                        ">" +
+                        (i ? "Nearest " + i + " min" : "Exact") +
+                        "</option>",
+                    )
+                    .join("") +
+                  "</select></label></div><small>Rounding keeps your original timestamps.</small>")),
+        select ? "Use details" : "Save",
+        (v) => {
+          let p = {};
+          for (let k of ["desc", "client", "epic", "feature", "task", "tags"])
+            p[k] = v[k].trim();
+          p.bill = !!v.bill;
+          if (
+            (p.task && !p.feature) ||
+            (p.feature && !p.epic) ||
+            (p.epic && !p.client)
+          )
+            throw Error("Fill in the parent levels first.");
+          if (client(p)?.archive && old?.client !== p.client)
+            throw Error("Reopen this client first.");
+          let start = select
+              ? 0
+              : v.start === local(e.start) || v.start + ":00" === local(e.start)
+                ? e.start
+                : stamp(v.start),
+            end =
+              running || select
+                ? null
+                : v.minutes !== ""
+                  ? start + Math.round(Number(v.minutes) * 60)
+                  : v.end === local(e.end) || v.end + ":00" === local(e.end)
+                    ? e.end
+                    : stamp(v.end);
+          if ((end !== null && end < start) || (running && start > now()))
+            throw Error("Check the start and end times.");
+          if (select) {
+            picked = p;
+            draft = p.desc;
+          }
+          save((x) => {
+            if (p.client && !client(p)) x.clients.push(newClient(p.client));
+            if (!select) {
+              let next = {
+                ...p,
+                start,
+                end,
+                round: Number(v.round || 0),
+                zone: old?.zone || zone(),
+                id: id || uid(),
+              };
+              if (old)
+                x.entries[x.entries.findIndex((i) => i.id === id)] = next;
+              else x.entries.push(next);
+            }
+          });
+        },
+        old ? "<button type=button class=danger id=del>Delete</button>" : "",
+      );
+      if (old)
+        $("del").onclick = () => {
+          undo = old;
+          save(
+            (x) => (x.entries = x.entries.filter((i) => i.id !== id)),
+            "Entry deleted",
+          );
+        };
+    }
+    const newClient = (name) => ({
+      name,
+      rate: null,
+      archive: false,
+      color: "#008365",
+      goal: 0,
+    });
+    function accounts() {
+      $("main").insertAdjacentHTML(
+        "beforeend",
+        "<section class=card><h2>Hourly rates & monthly goals</h2>" +
+          (db.clients
+            .map((c, i) => {
+              let hours = db.entries
+                .filter((e) => e.client === c.name)
+                .reduce((s, e) => {
+                  let d = new Date();
+                  d.setDate(1);
+                  d.setHours(0, 0, 0, 0);
+                  let a = +d / 1000;
+                  d.setMonth(d.getMonth() + 1);
+                  return (
+                    s +
+                    Math.max(
+                      0,
+                      Math.min(e.end ?? now(), +d / 1000) -
+                        Math.max(e.start, a),
+                    ) /
+                      3600
+                  );
+                }, 0);
+              return `<div class="entry row"><i class=mark style="background:${c.color}"></i><div class=grow><b>${esc(c.name)}</b><small>${c.rate === null ? "No rate" : money(c.rate) + "/hour"} · ${hours.toFixed(2)} h this month ${c.goal ? "of " + c.goal + " h" : ""}</small>${c.goal ? '<progress max="' + c.goal + '" value="' + hours + '"></progress>' : ""}</div><button onclick="account(${i})">Edit</button><button onclick="save(x=>x.clients[${i}].archive=!x.clients[${i}].archive)">${c.archive ? "Reopen" : "Archive"}</button></div>`;
+            })
+            .join("") ||
+            "<p class=empty>Add your first client or create one while logging time.</p>") +
+          "</section>",
+      );
+    }
+    function account(i) {
+      let c = db.clients[i] || newClient("");
+      form(
+        c.name ? "Edit client" : "New client",
+        field(
+          "name",
+          "Client",
+          c.name,
+          "required " + (c.name ? "readonly" : ""),
+        ) +
+          field(
+            "rate",
+            "Hourly rate in NZD",
+            c.rate === null ? "" : c.rate / 100,
+            "type=number step=0.01 min=0",
+          ) +
+          "<small>Rate changes apply to all entries, including previous months.</small>" +
+          field(
+            "goal",
+            "Monthly tracked hours goal (0 for none)",
+            c.goal,
+            "type=number min=0 step=any",
+          ) +
+          field("color", "Colour", c.color, "type=color"),
+        "Save",
+        (v) => {
+          let name = v.name.trim();
+          if (!name || (i === undefined && client({ client: name })))
+            throw Error("Enter a unique client name.");
+          save(
+            (x) =>
+              (x.clients[i ?? x.clients.length] = {
+                ...c,
+                name,
+                goal: +v.goal,
+                color: v.color,
+                rate: v.rate === "" ? null : Math.round(+v.rate * 100),
+              }),
+          );
+        },
+      );
+    }
+    function download(name, text, type) {
+      if (window.webkit?.messageHandlers?.exportFile) {
+        window.webkit.messageHandlers.exportFile.postMessage({ name, text });
+        return;
+      }
+      let a = document.createElement("a");
+      a.download = name;
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }
+    function backup() {
+      download(
+        "Timekeeper-" + day(now()) + ".json",
+        JSON.stringify({ version: 1, rev: db.rev, ...contents(db) }, null, 2),
+        "application/json",
+      );
+    }
+    const columns = [
+      "Description",
+      "Client",
+      "Epic",
+      "Feature",
+      "Task",
+      "Tags",
+      "Billable",
+      "Start UTC",
+      "End UTC",
+      "Zone",
+      "Round",
+      "Raw seconds",
+      "Hours",
+      "NZD",
+    ];
+    function csv() {
+      let data = [
+        columns,
+        ...db.entries.map((e) => [
+          e.desc,
+          e.client,
+          e.epic,
+          e.feature,
+          e.task,
+          e.tags,
+          e.bill ? "Yes" : "No",
+          date(e.start).toISOString(),
+          e.end === null ? "" : date(e.end).toISOString(),
+          e.zone,
+          e.round,
+          (e.end ?? now()) - e.start,
+          (seconds(e) / 3600).toFixed(6),
+          e.bill && rate(e) != null
+            ? (Math.round((seconds(e) * rate(e)) / 3600) / 100).toFixed(2)
+            : "",
+        ]),
+      ];
+      download(
+        "Timekeeper-" + day(now()) + ".csv",
+        data
+          .map((r) =>
+            r
+              .map(
+                (v) =>
+                  '"' +
+                  String(v)
+                    .replace(/^[=+@\-\t\r]/, "'$&")
+                    .replaceAll('"', '""') +
+                  '"',
+              )
+              .join(","),
+          )
+          .join("\r\n"),
+        "text/csv",
+      );
+    }
+    function parse(s) {
+      let result = [],
+        r = [],
+        v = "",
+        quoted = false;
+      for (let i = 0; i < s.length; i++) {
+        let c = s[i];
+        if (c === '"') {
+          if (quoted && s[i + 1] === '"') {
+            v += '"';
+            i++;
+          } else quoted = !quoted;
+        } else if (!quoted && (c === "," || c === "\n")) {
+          r.push(v);
+          v = "";
+          if (c === "\n") {
+            result.push(r);
+            r = [];
+          }
+        } else if (quoted || c !== "\r") v += c;
+      }
+      if (quoted) throw Error("Unclosed CSV field");
+      if (v || r.length) result.push([...r, v]);
+      return result;
+    }
+    function preview(s) {
+      let [h, ...rs] = parse(s.replace(/^\uFEFF/, "")),
+        list = [],
+        skip = 0;
+      let own = h.includes("Start UTC");
+      if (
+        !own &&
+        !["Start date", "Start time", "End date", "End time"].every((k) =>
+          h.includes(k),
+        )
+      )
+        throw Error("Use Timekeeper or Toggl Detailed CSV with ISO dates.");
+      let sig = (e) =>
+          JSON.stringify([
+            e.start,
+            e.end,
+            e.client,
+            e.desc,
+            e.epic,
+            e.feature,
+            e.task,
+          ]),
+        seen = new Set(db.entries.map(sig));
+      for (let r of rs) {
+        if (!r.join("").trim()) continue;
+        let get = (k) => r[h.indexOf(k)] || "",
+          dt = (k) => {
+            let v = get(k + " date") + "T" + get(k + " time");
+            if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(v))
+              throw Error("Expected YYYY-MM-DD and 24-hour times.");
+            return stamp(v);
+          };
+        let e = {
+          id: uid(),
+          desc: get("Description"),
+          client: get("Client"),
+          epic: get("Epic") || get("Project"),
+          feature: get("Feature"),
+          task: get("Task"),
+          tags: get("Tags"),
+          bill: /^(yes|true|1|y)$/i.test(get("Billable")),
+          start: own ? stamp(get("Start UTC")) : dt("Start"),
+          end: own
+            ? get("End UTC")
+              ? stamp(get("End UTC"))
+              : null
+            : dt("End"),
+          zone: get("Zone") || zone(),
+          round: +get("Round"),
+        };
+        if (seen.has(sig(e))) skip++;
+        else {
+          seen.add(sig(e));
+          list.push(e);
+        }
+      }
+      validate({ ...db, entries: db.entries.concat(list) });
+      form(
+        "Review import",
+        "<p>" +
+          list.length +
+          " new entries · " +
+          skip +
+          " possible duplicates skipped</p><small>Local time for Toggl dates. Projects map to Epics. Rates are managed separately.</small>" +
+          list
+            .slice(0, 6)
+            .map(
+              (e) =>
+                "<p>" +
+                day(e.start) +
+                " · " +
+                esc(e.desc) +
+                " · " +
+                esc(path(e)) +
+                "</p>",
+            )
+            .join(""),
+        "Import",
+        () =>
+          save((x) => {
+            for (let e of list) {
+              if (e.client && !x.clients.some((c) => c.name === e.client))
+                x.clients.push(newClient(e.client));
+              x.entries.push(e);
+            }
+          }),
+      );
+    }
+    async function loadFile(input) {
+      try {
+        let file = input.files[0];
+        if (!file) return;
+        let s = await file.text();
+        input.value = "";
+        if (file.name.toLowerCase().endsWith(".csv")) return preview(s);
+        let x = JSON.parse(s);
+        validate(x);
+        form(
+          "Replace local data?",
+          "<p>This replaces all current entries, clients and favourites with " +
+            x.entries.length +
+            " entries and " +
+            x.clients.length +
+            ' clients.</p><button type=button onclick="backup()">Save current backup first</button>',
+          "Replace",
+          () => {
+            undo = null;
+            picked = null;
+            save((d) => {
+              d.entries = x.entries;
+              d.clients = x.clients;
+              d.pins = x.pins;
+              delete d.link;
+              fileHandle = null;
+              fileMessage = "Restored locally. Shared file disconnected.";
+            }, "Backup restored");
+          },
+        );
+      } catch (err) {
+        toast(err.message);
+      }
+    }
+    const sharedBridge = window.webkit?.messageHandlers?.sharedFile;
+    let syncFailed = false;
+    let fileHandle = null,
+      busy = false,
+      fileMessage = "",
+      bridgeJob = null;
+    function contents(x) {
+      return { clients: x.clients, entries: x.entries, pins: x.pins };
+    }
+    function canonical(x) {
+      if (Array.isArray(x)) return "[" + x.map(canonical).join(",") + "]";
+      if (x && typeof x === "object")
+        return (
+          "{" +
+          Object.keys(x)
+            .sort()
+            .map((k) => JSON.stringify(k) + ":" + canonical(x[k]))
+            .join(",") +
+          "}"
+        );
+      return JSON.stringify(x);
+    }
+    const equal = (x, y) => canonical(x) === canonical(y);
+    function sharedCopy(data, id, rev) {
+      return { version: 1, sharedId: id, rev, ...contents(data) };
+    }
+    function parseShared(text) {
+      const x = JSON.parse(text);
+      validate(x);
+      if (
+        typeof x.sharedId !== "string" ||
+        !/^[-a-z0-9]{36}$/i.test(x.sharedId)
+      )
+        throw Error(
+          "Choose the shared JSON file created with Create shared file. Ordinary backups belong in Import or restore.",
+        );
+      return x;
+    }
+    function reconcile(base, local, remote) {
+      function combine(b, l, r, label) {
+        if (equal(l, r) || equal(b, r)) return l;
+        if (equal(b, l)) return r;
+        throw Error(
+          "Conflict in " +
+            label +
+            ". Neither copy was replaced. Back up both and resolve the differences before retrying.",
+        );
+      }
+      function mergeRows(kind, field) {
+        const maps = [base, local, remote].map(
+          (x) => new Map(x[kind].map((row) => [row[field], row])),
+        );
+        return Array.from(new Set(maps.flatMap((m) => [...m.keys()])))
+          .map((k) => combine(...maps.map((m) => m.get(k)), kind))
+          .filter(Boolean);
+      }
+      const out = {
+        entries: mergeRows("entries", "id"),
+        clients: mergeRows("clients", "name"),
+        pins: combine(base.pins, local.pins, remote.pins, "favourites"),
+      };
+      if (out.entries.filter((e) => e.end === null).length > 1)
+        throw Error(
+          "Two timers are running. Stop one on its original device, then sync again.",
+        );
+      validate({ ...out, version: 1, rev: 0 });
+      return out;
+    }
+    function statusText() {
+      if (busy) return "Checking file…";
+      if (!db.link) return "● Local only";
+      if (syncFailed) return "Check sync";
+      if (!equal(contents(db), db.link.base)) return "● Sync pending";
+      return fileHandle ? "✓ File checked" : "Reopen shared file";
+    }
+    function filePanel() {
+      let link = db.link,
+        available = sharedBridge || window.showOpenFilePicker;
+      return `<section class="card" style="margin-bottom:16px;line-height:1.55"><div class="row spread"><h2>Shared file</h2><small>Optional · Manual sync</small></div>
+ <p style="margin:12px 0">${link ? esc(link.name) + " · Last checked " + esc(new Date(link.checked).toLocaleString("en-NZ")) : "Keep one JSON file in a private OneDrive, Google Drive or local folder. Create it on one device, then choose that same file on each device."}</p>
+ <p class=muted>Use one device at a time. Sync before and after editing. Wait for your provider to finish uploading. This file includes descriptions and rates in plain text.</p>
+ <div class="row sub">${!link ? '<button onclick="createShared()">Create shared file</button>' : ""}
+ ${available ? '<button class=primary onclick="syncFile(true)">' + (link ? "Reopen shared file" : "Choose shared file") + "</button>" : "<p>For linked files use desktop Chrome or the Apple app. Backup and restore are available below.</p>"}
+ ${link && fileHandle ? '<button class=primary onclick="syncFile(false)">Sync now</button>' : ""}
+ ${link ? '<button onclick="disconnectFile()">Disconnect</button>' : ""}</div>
+ <p role=status class=warn>${esc(fileMessage)}</p></section>`;
+    }
+    function disconnectFile() {
+      form(
+        "Disconnect file?",
+        "<p>Both copies will remain. Any pending changes stay on this device. Back up first.</p>",
+        "Disconnect",
+        () => {
+          if (save((x) => delete x.link)) {
+            fileHandle = null;
+            fileMessage = "";
+            if (sharedBridge) sharedBridge.postMessage({ action: "close" });
+            render();
+          }
+        },
+      );
+    }
+    function createShared() {
+      if (locked || busy) return;
+      download(
+        "Timekeeper-shared-" + uid().slice(0, 8) + ".json",
+        JSON.stringify(sharedCopy(db, uid(), 1), null, 2),
+        "application/json",
+      );
+      fileMessage =
+        "After saving, move the file to your preferred folder if necessary, then select Choose shared file here.";
+      render();
+    }
+    function bridgeRequest(action, args = {}) {
+      return new Promise((resolve, reject) => {
+        bridgeJob = { resolve, reject };
+        sharedBridge.postMessage({ action, ...args });
+      });
+    }
+    function fileReply(result) {
+      if (!bridgeJob) return;
+      const job = bridgeJob;
+      bridgeJob = null;
+      if (result.error) job.reject(Error(result.error));
+      else job.resolve(result);
+    }
+    async function openShared() {
+      if (sharedBridge) {
+        const { name } = await bridgeRequest("choose");
+        return {
+          name,
+          read: async () => (await bridgeRequest("read")).text,
+          write: (expected, text) => bridgeRequest("write", { expected, text }),
+        };
+      }
+      let [handle] = await window.showOpenFilePicker({
+        multiple: false,
+        types: [
+          {
+            description: "Timekeeper shared data",
+            accept: { "application/json": [".json"] },
+          },
+        ],
+      });
+      if (
+        handle.requestPermission &&
+        (await handle.requestPermission({ mode: "readwrite" })) !== "granted"
+      )
+        throw Error(
+          "Read and write access is required. Your local data is unchanged.",
+        );
+      const read = async () => await (await handle.getFile()).text();
+      return {
+        name: handle.name,
+        read,
+        write: async (expected, text) => {
+          const writer = await handle.createWritable({ mode: "exclusive" });
+          try {
+            if ((await read()) !== expected)
+              throw Error("File changed during sync. Retry.");
+            await writer.write(text);
+            await writer.close();
+          } catch (e) {
+            await writer.abort().catch(() => {});
+            throw e;
+          }
+        },
+      };
+    }
+    async function syncFile(choose) {
+      if (busy || locked) return;
+      const initial = db.rev;
+      busy = true;
+      syncFailed = false;
+      fileMessage = "";
+      $("main").inert = true;
+      $("nav").inert = true;
+      $("status").textContent = statusText();
+      try {
+        let handle = choose ? await openShared() : fileHandle;
+        if (!handle) throw Error("Reopen the shared file.");
+        let text = await handle.read(),
+          remote = parseShared(text);
+        if (initial !== db.rev) throw Error("Local data changed. Try again.");
+        const link = db.link;
+        if (link && link.id !== remote.sharedId)
+          throw Error(
+            "This is a different file. Choose the original or disconnect first.",
+          );
+        if (!link) {
+          const merged = reconcile(contents(blank()), db, remote);
+          const localCount = db.entries.length;
+          form(
+            "Connect " + esc(handle.name) + "?",
+            "<p>" +
+              localCount +
+              " local entries · " +
+              remote.entries.length +
+              " in the file · " +
+              merged.entries.length +
+              " combined.</p><p>Connecting combines distinct records. Check for duplicates before syncing. The selected file stays unchanged until you sync.</p>",
+            "Connect",
+            () => {
+              if (db.rev !== initial)
+                throw Error("Local data changed. Reopen the file.");
+              fileHandle = handle;
+              fileMessage = "Connected. Check entries before using Sync now.";
+              if (
+                !save((x) => {
+                  Object.assign(x, merged);
+                  x.link = {
+                    name: handle.name,
+                    id: remote.sharedId,
+                    rev: remote.rev,
+                    base: structuredClone(contents(remote)),
+                    checked: Date.now(),
+                  };
+                })
+              )
+                fileHandle = null;
+            },
+          );
+          return;
+        }
+        if (
+          remote.rev < link.rev ||
+          (remote.rev === link.rev && !equal(contents(remote), link.base))
+        )
+          throw Error(
+            "The selected copy is older or has conflicting changes. Wait for your provider or check version history.",
+          );
+        const next = reconcile(link.base, db, remote);
+        if (!equal(next, contents(remote))) {
+          const outgoing = sharedCopy(next, remote.sharedId, remote.rev + 1);
+          validate(outgoing);
+          await handle.write(text, JSON.stringify(outgoing, null, 2));
+          if (!equal(parseShared(await handle.read()), outgoing))
+            throw Error(
+              "Could not verify the saved file. Keep a backup and check provider history.",
+            );
+          remote = outgoing;
+        }
+        if (initial !== db.rev) throw Error("Local data changed. Sync again.");
+        fileHandle = handle;
+        fileMessage =
+          "File checked. Wait for your provider before switching devices.";
+        if (
+          !save((x) => {
+            Object.assign(x, next);
+            x.link = {
+              id: remote.sharedId,
+              rev: remote.rev,
+              base: structuredClone(contents(remote)),
+              name: handle.name,
+              checked: Date.now(),
+            };
+          })
+        )
+          throw Error("Local save failed. Back up and retry.");
+      } catch (e) {
+        fileMessage =
+          e.name === "AbortError" ? "Selection cancelled." : e.message;
+        syncFailed = true;
+        if (choose && sharedBridge) fileHandle = null;
+      } finally {
+        busy = false;
+        $("main").inert = false;
+        $("nav").inert = false;
+        render();
+      }
+    }
+
+    function dataView() {
+      $("main").insertAdjacentHTML("beforeend", filePanel());
+      $("main").insertAdjacentHTML(
+        "beforeend",
+        `<section class=card><h2>Local data</h2><p class=sub>${db.entries.length} entries · ${db.clients.length} clients · ${db.pins.length} favourites</p><p>A working copy stays on this device. Save a JSON backup before changing browsers or moving files. CSV exports include all entries. Only JSON includes rates, goals and favourites.</p><div class="row sub"><button class=primary onclick="backup()">Back up JSON</button><button onclick="csv()">Export CSV</button></div><h2 class=sub>Import or restore</h2><p>Choose a Timekeeper backup or a CSV from Timekeeper or Toggl Detailed. Review before saving. Keep the original file.</p><input class=sub type=file accept=".json,.csv" onchange="loadFile(this)"></section>`,
+      );
+    }
+    window.addEventListener("storage", (e) => {
+      if (e.key === key) {
+        try {
+          receive(JSON.parse(e.newValue) || blank());
+        } catch {
+          locked = true;
+          toast("Local data changed unexpectedly.");
+        }
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (
+        !busy &&
+        !e.defaultPrevented &&
+        e.metaKey &&
+        e.key === "Enter" &&
+        !$("modal").open
+      ) {
+        e.preventDefault();
+        active() ? stop() : start();
+      }
+    });
+    if (native) {
+      locked = true;
+      document.body.classList.add("native");
+      native.postMessage("read");
+    } else
+      try {
+        let x = JSON.parse(localStorage.getItem(key) || "null") || blank();
+        validate(x);
+        db = x;
+      } catch (e) {
+        locked = true;
+        $("status").textContent = "Storage unavailable";
+      }
+    render();
+    let lastDay = day(now());
+    setInterval(() => {
+      let today = day(now());
+      if ((active() || today !== lastDay) && !$("modal").open) {
+        lastDay = today;
+        update();
+      }
+    }, 1000);
+  </script>
+</html>

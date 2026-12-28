@@ -1,0 +1,16 @@
+.DS_Store
+*.json
+*.csv
+*.zip
+*.sqlite*
+*.db
+*.p12
+*.mobileprovision
+*.pem
+.env*
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+Signing/
+node_modules/
